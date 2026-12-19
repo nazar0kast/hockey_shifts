@@ -139,6 +139,7 @@
     </div>
 
     <div class="actions">
+        <button onclick="generateMix()">Сделать нарезку</button>
         <button class="secondary" onclick="exportCSV()">Экспорт в CSV</button>
         <div>
             <select id="periodFilter" onchange="filterTable()">
@@ -347,5 +348,54 @@ onclick="togglePlayerFilter(${p.num}, '${p.name}')">#${p.num} ${p.name}</span>`
     init();
 </script>
 
+<script>
+async function generateMix() {
+    const input = document.getElementById('searchInput');
+    const playerName = input.value.trim() || 'Игрок';
+
+    const rows = document.querySelectorAll('.shift-row');
+    const shifts = [];
+
+    rows.forEach(row => {
+        if (row.style.display !== 'none') {
+            const startStr = row.cells[1].innerText.split(' - ')[0];
+            const endStr = row.cells[1].innerText.split(' - ')[1];
+            
+            const startSec = parseTimeToSeconds(startStr);
+            const endSec = parseTimeToSeconds(endStr);
+            shifts.push([startSec, endSec]);
+        }
+    });
+
+    if (shifts.length === 0) {
+        alert('Сначала найди смены игрока через поиск!');
+        return;
+    }
+
+    alert(`Отправляю запрос на нарезку ${shifts.length} смен...`);
+
+    try {
+        const response = await fetch('http://localhost:8000/create-mix', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ player_name: playerName, shifts: shifts })
+        });
+        
+        const data = await response.json();
+        if (response.ok) {
+            alert('Готово! Видео сохранено на компьютере.');
+        } else {
+            alert('Ошибка: ' + (data.detail || 'Не удалось нарезать'));
+        }
+    } catch (e) {
+        alert('Не удалось подключиться к серверу на компьютере. Убедись, что Python-скрипт запущен.');
+    }
+}
+
+function parseTimeToSeconds(timeStr) {
+    const parts = timeStr.trim().split(':');
+    return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+}
+</script>
 </body>
 </html>
