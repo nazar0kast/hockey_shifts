@@ -1,401 +1,488 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Хоккейный трекер смен</title>
-    <style>
-        :root {
-            --bg-primary: #0F172A;
-            --bg-secondary: #1E293B;
-            --text-primary: #F8FAFC;
-            --text-secondary: #94A3B8;
-            --accent: #38BDF8;
-            --accent-glow: rgba(56, 189, 248, 0.4);
-            --gold: #F59E0B;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Хоккейный трекер смен</title>
+<style>
+:root {
+  --bg-primary: #0F172A;
+  --bg-secondary: #1E293B;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --accent: #38BDF8;
+  --accent-glow: rgba(56, 189, 248, 0.4);
+  --gold: #F59E0B;
+  --danger: #EF4444;
+}
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-        }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  margin: 0;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+}
 
-        .container { width: 100%; max-width: 900px; }
-        h1 { text-align: center; font-weight: 800; margin-bottom: 24px; }
+.container {
+  width: 100%;
+  max-width: 900px;
+}
 
-        .search-container {
-            background: var(--bg-secondary);
-            padding: 20px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-        }
+h1 {
+  text-align: center;
+  font-weight: 800;
+  margin-bottom: 24px;
+  letter-spacing: -0.5px;
+}
 
-        .search-box { display: flex; gap: 10px; }
+/* Search Section */
+.search-container {
+  background: var(--bg-secondary);
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+  margin-bottom: 20px;
+}
 
-        input[type="text"] {
-            flex-grow: 1;
-            background: var(--bg-primary);
-            border: 1px solid #334155;
-            padding: 12px 16px;
-            border-radius: 8px;
-            color: var(--text-primary);
-            font-size: 16px;
-            outline: none;
-        }
+.search-box {
+  display: flex;
+  gap: 10px;
+}
 
-        input[type="text"]:focus { border-color: var(--accent); }
+input[type="text"] {
+  flex-grow: 1;
+  background: var(--bg-primary);
+  border: 1px solid #334155;
+  padding: 12px 16px;
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 16px;
+  outline: none;
+  transition: border-color 0.2s;
+}
 
-        button {
-            background: var(--accent);
-            color: var(--bg-primary);
-            border: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            font-weight: 700;
-            cursor: pointer;
-        }
+input[type="text"]:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
 
-        button.secondary { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+button {
+  background: var(--accent);
+  color: var(--bg-primary);
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
 
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
-            margin-bottom: 20px;
-        }
+button:hover {
+  opacity: 0.9;
+}
 
-        .stat-card { background: var(--bg-secondary); padding: 16px; border-radius: 12px; text-align: center; }
-        .stat-value { font-size: 24px; font-weight: 700; color: var(--accent); margin-top: 4px; }
+button.secondary {
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
 
-        .table-container { background: var(--bg-secondary); border-radius: 12px; overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; text-align: left; }
-        th, td { padding: 14px 16px; border-bottom: 1px solid #334155; }
-        th { color: var(--text-secondary); font-size: 12px; text-transform: uppercase; }
+/* Stats Section */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
 
-        .shift-row.highlight { background-color: rgba(56, 189, 248, 0.15); }
-        .shift-row.dimmed { opacity: 0.3; }
+.stat-card {
+  background: var(--bg-secondary);
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
+}
 
-        .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-right: 4px; cursor: pointer; }
-        .badge.player { background: #475569; color: var(--text-primary); }
-        .badge.format { background: rgba(56, 189, 248, 0.2); color: var(--accent); }
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 4px;
+}
 
-        .actions { margin-top: 20px; display: flex; justify-content: space-between; align-items: center; }
-        .examples { margin-top: 10px; font-size: 12px; color: var(--text-secondary); }
-        .examples span { color: var(--accent); text-decoration: underline; cursor: pointer; margin-right: 10px; }
-    </style>
+/* Table */
+.table-container {
+  background: var(--bg-secondary);
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th, td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #334155;
+}
+
+th {
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.shift-row {
+  transition: background-color 0.2s;
+}
+
+.shift-row.highlight {
+  background-color: rgba(56, 189, 248, 0.15);
+}
+
+.shift-row.dimmed {
+  opacity: 0.3;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-right: 4px;
+  margin-bottom: 4px;
+  cursor: pointer;
+}
+
+.badge.player {
+  background: #475569;
+  color: var(--text-primary);
+}
+.badge.player.active {
+  background: var(--gold);
+  color: var(--bg-primary);
+}
+
+.badge.format {
+  background: rgba(56, 189, 248, 0.2);
+  color: var(--accent);
+}
+
+/* Controls */
+.actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Examples */
+.examples {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.examples span {
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+  margin-right: 10px;
+}
+</style>
 </head>
 <body>
 
 <div class="container">
-    <h1>Хоккейный трекер смен</h1>
+  <h1>Хоккейный трекер смен</h1>
 
-    <div class="search-container">
-        <div class="search-box">
-            <input type="text" id="searchInput" placeholder="Пример: 17 Иванов, #9 Петров во 2 периоде...">
-            <button onclick="handleSearch()">Найти</button>
-            <button class="secondary" onclick="resetFilter()">Сброс</button>
-        </div>
-        <div class="examples">
-            Попробуй: <span onclick="setInput('17 Иванов')">17 Иванов</span>
-            <span onclick="setInput('#24 во 2 периоде')">#24 во 2 периоде</span>
-            <span onclick="setInput('большинство')">большинство</span>
-        </div>
+  <div class="search-container">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Пример: 17 Иванов, #9 Петров во 2 периоде..." oninput="filterTable()">
+      <button onclick="handleSearch()">Найти</button>
+      <button class="secondary" onclick="resetFilter()">Сброс</button>
     </div>
+    <div class="examples">
+      Попробуй: 
+      <span onclick="setInput('17 Иванов')">17 Иванов</span>
+      <span onclick="setInput('#24 во 2 периоде')">#24 во 2 периоде</span>
+      <span onclick="setInput('большинство')">большинство</span>
+    </div>
+  </div>
 
-    <div class="stats-grid">
+  <div class="stats-grid">
 
 
 <div class="stat-card">
-            <div>Всего смен</div>
-            <div class="stat-value" id="statShifts">0</div>
-        </div>
-        <div class="stat-card">
-            <div>Общее время (TOI)</div>
-            <div class="stat-value" id="statTime">0:00</div>
-        </div>
-        <div class="stat-card">
-            <div>Главные форматы</div>
-            <div class="stat-value" id="statFormats">-</div>
-        </div>
+      <div>Всего смен</div>
+      <div class="stat-value" id="statShifts">0</div>
     </div>
+    <div class="stat-card">
+      <div>Общее время (TOI)</div>
+      <div class="stat-value" id="statTime">0:00</div>
+    </div>
+    <div class="stat-card">
+      <div>Главные форматы</div>
+      <div class="stat-value" id="statFormats">-</div>
+    </div>
+  </div>
 
-    <div class="table-container">
-        <table>
-            <thead>
-                <tr>
-                    <th>Период</th>
-                    <th>Время</th>
-                    <th>Формат</th>
-                    <th>Состав на льду</th>
-                </tr>
-            </thead>
-            <tbody id="shiftsBody"></tbody>
-        </table>
-    </div>
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Период</th>
+          <th>Время</th>
+          <th>Формат</th>
+          <th>Состав на льду</th>
+        </tr>
+      </thead>
+      <tbody id="shiftsBody">
+        <!-- Сюда динамически рендерится таблица -->
+      </tbody>
+    </table>
+  </div>
 
-    <div class="actions">
-        <button onclick="generateMix()">Сделать нарезку</button>
-        <button class="secondary" onclick="exportCSV()">Экспорт в CSV</button>
-        <div>
-            <select id="periodFilter" onchange="filterTable()">
-                <option value="all">Все периоды</option>
-                <option value="1">1 период</option>
-                <option value="2">2 период</option>
-                <option value="3">3 период</option>
-            </select>
-            <label style="margin-left: 10px;">
-                <input type="checkbox" id="strictMode" onchange="filterTable()"> Только выбранные
-            </label>
-        </div>
+  <div class="actions">
+    <div>
+      <button class="secondary" onclick="exportCSV()">Экспорт в CSV</button>
     </div>
+    <div>
+      <select id="periodFilter" onchange="filterTable()">
+        <option value="all">Все периоды</option>
+        <option value="1">1 период</option>
+        <option value="2">2 период</option>
+        <option value="3">3 период</option>
+      </select>
+      <label style="margin-left: 10px; cursor: pointer;">
+        <input type="checkbox" id="strictMode" onchange="filterTable()"> Только выбранные
+      </label>
+    </div>
+  </div>
 </div>
 
 <script>
-    const defaultShifts = [
-        { id: 1, period: 1, start: '00:00', end: '01:30', duration: 90, format: '5x5', players: [ {num: 17, name: 'Иванов'}, {num: 9, name: 'Петров'}, {num: 24, name: 'Сидоров'}, {num: 5, name: 'Волков'}, {num: 33, name: 'Кузнецов'} ] },
-        { id: 2, period: 1, start: '01:30', end: '03:15', duration: 105, format: '5x5', players: [ {num: 7, name: 'Морозов'}, {num: 11, name: 'Соколов'}, {num: 99, name: 'Овечкин'}, {num: 2, name: 'Федоров'}, {num: 88, name: 'Буре'} ] },
-        { id: 3, period: 1, start: '03:15', end: '05:00', duration: 105, format: '5x4', players: [ {num: 17, name: 'Иванов'}, {num: 9, name: 'Петров'}, {num: 99, name: 'Овечкин'}, {num: 88, name: 'Буре'}, {num: 1, name: 'Вратарь'} ] },
-        { id: 4, period: 2, start: '10:00', end: '11:45', duration: 105, format: '5x5', players: [ {num: 17, name: 'Иванов'}, {num: 7, name: 'Морозов'}, {num: 24, name: 'Сидоров'}, {num: 33, name: 'Кузнецов'}, {num: 5, name: 'Волков'} ] },
-        { id: 5, period: 2, start: '11:45', end: '13:00', duration: 75, format: '4x5', players: [ {num: 9, name: 'Петров'}, {num: 11, name: 'Соколов'}, {num: 2, name: 'Федоров'}, {num: 1, name: 'Вратарь'} ] }
-    ];
+// Базовые данные матча (дефолтные)
+const defaultShifts = [
+  { id: 1, period: 1, start: '00:00', end: '01:30', duration: 90, format: '5x5', players: [ {num: 17, name: 'Иванов'}, {num: 9, name: 'Петров'}, {num: 24, name: 'Сидоров'}, {num: 5, name: 'Волков'}, {num: 33, name: 'Кузнецов'} ] },
+  { id: 2, period: 1, start: '01:30', end: '03:15', duration: 105, format: '5x5', players: [ {num: 7, name: 'Морозов'}, {num: 11, name: 'Соколов'}, {num: 99, name: 'Овечкин'}, {num: 2, name: 'Федоров'}, {num: 88, name: 'Буре'} ] },
+  { id: 3, period: 1, start: '03:15', end: '05:00', duration: 105, format: '5x4', players: [ {num: 17, name: 'Иванов'}, {num: 9, name: 'Петров'}, {num: 99, name: 'Овечкин'}, {num: 88, name: 'Буре'}, {num: 1, name: 'Вратарь'} ] },
+  { id: 4, period: 2, start: '10:00', end: '11:45', duration: 105, format: '5x5', players: [ {num: 17, name: 'Иванов'}, {num: 7, name: 'Морозов'}, {num: 24, name: 'Сидоров'}, {num: 33, name: 'Кузнецов'}, {num: 5, name: 'Волков'} ] },
+  { id: 5, period: 2, start: '11:45', end: '13:00', duration: 75, format: '4x5', players: [ {num: 9, name: 'Петров'}, {num: 11, name: 'Соколов'}, {num: 2, name: 'Федоров'}, {num: 1, name: 'Вратарь'} ] }
+];
 
-    let shifts = JSON.parse(localStorage.getItem('hockey_shifts')) || defaultShifts;
+let shifts = JSON.parse(localStorage.getItem('hockey_shifts')) || defaultShifts;
 
-    function init() {
-        renderTable();
-        updateStats(shifts);
+// Инициализация
+function init() {
+  renderTable(shifts);
+  updateStats(shifts);
+}
+
+// Рендер таблицы
+function renderTable(data = shifts) {
+  const tbody = document.getElementById('shiftsBody');
+  tbody.innerHTML = '';
+
+  data.forEach(shift => {
+    const tr = document.createElement('tr');
+    tr.className = 'shift-row';
+    tr.dataset.period = shift.period;
+    tr.dataset.format = shift.format;
+    tr.dataset.duration = shift.duration;
+    tr.dataset.players = JSON.stringify(shift.players);
+
+    const playersHtml = shift.players
+      .map(p => `<span class="badge player" onclick="setInput('${p.num} ${p.name}')">#${p.num} ${p.name}</span>`)
+      .join('');
+
+    tr.innerHTML = `
+      <td>${shift.period} период</td>
+      <td>${shift.start} - ${shift.end}</td>
+      <td><span class="badge format">${shift.format}</span></td>
+      <td>${playersHtml}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// Обновление статистики
+function updateStats(visibleShifts) {
+  document.getElementById('statShifts').textContent = visibleShifts.length;
+
+  const totalSeconds = visibleShifts.reduce((sum, s) => sum + s.duration, 0);
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  document.getElementById('statTime').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+
+  if (visibleShifts.length === 0) {
+    document.getElementById('statFormats').textContent = '-';
+    return;
+  }
+
+  const formatCounts = {};
+  visibleShifts.forEach(s => {
+    formatCounts[s.format] =
+
+
+(formatCounts[s.format] || 0) + 1;
+  });
+  const topFormat = Object.entries(formatCounts).sort((a, b) => b[1] - a[1])[0][0];
+  document.getElementById('statFormats').textContent = topFormat;
+}
+
+// Установка текста из пресета или клика по игроку
+function setInput(text) {
+  document.getElementById('searchInput').value = text;
+  handleSearch();
+}
+
+// Парсер запроса
+function parseQuery(query) {
+  const q = query.toLowerCase().trim();
+
+  // Поиск номера (исключаем "во 2 периоде")
+  const numberMatch = q.match(/(?:#|№)\s*(\d+)/) || q.match(/\b(\d+)\b(?!\s*период)/);
+  const targetNumber = numberMatch ? parseInt(numberMatch[1], 10) : null;
+
+  // Поиск фамилии
+  let targetName = null;
+  const knownNames = ['иванов', 'петров', 'сидоров', 'волков', 'кузнецов', 'морозов', 'соколов', 'овечкин', 'федоров', 'буре', 'вратарь'];
+  for (const name of knownNames) {
+    if (q.includes(name)) {
+      targetName = name;
+      break;
     }
+  }
 
-    function setInput(text) {
-        document.getElementById('searchInput').value = text;
-        handleSearch();
-    }
+  // Поиск периода
+  let targetPeriod = null;
+  const periodMatch = q.match(/(\d)\s*период/);
+  if (periodMatch) {
+    targetPeriod = parseInt(periodMatch[1], 10);
+  }
 
-    function parseQuery(query) {
-        query = query.toLowerCase();
-        const numberMatch = query.match(/(?:#|№)?(\d+)/);
-        const targetNumber = numberMatch ? parseInt(numberMatch[1], 10) : null;
+  // Поиск формата
+  let targetFormat = null;
+  if (q.includes('5x5') || q.includes('5х5')) targetFormat = '5x5';
+  if (q.includes('большинство') || q.includes('5x4') || q.includes('5х4')) targetFormat = '5x4';
+  if (q.includes('меньшинство') || q.includes('4x5') || q.includes('4х5')) targetFormat = '4x5';
 
-        let targetName = null;
-        if (query.includes('иванов')) targetName = 'иванов';
-        if (query.includes('петров')) targetName = 'петров';
-        if (query.includes('сидоров')) targetName = 'сидоров';
-        if (query.includes('морозов')) targetName = 'морозов';
-        if (query.includes('соколов')) targetName = 'соколов';
+  return { targetNumber, targetName, targetPeriod, targetFormat };
+}
 
-        let targetPeriod = null;
-        if (query.includes('1')) targetPeriod = 1;
-        if (query.includes('2')) targetPeriod = 2;
-        if (query.includes('3')) targetPeriod = 3;
+// Проверка соответствия строки критериям
+function checkCriteria(players, period, format, criteria) {
+  const hasAnyCriteria = criteria.targetNumber !== null || criteria.targetName !== null || criteria.targetPeriod !== null || criteria.targetFormat !== null;
 
-        let targetFormat = null;
-        if (query.includes('5x5')) targetFormat = '5x5';
-        if (query.includes('большинство') || query.includes('5x4')) targetFormat = '5x4';
-        if (query.includes('меньшинство') || query.includes('4x5')) targetFormat = '4x5';
+  if (!hasAnyCriteria) {
+    return { full: false, isEmpty: true };
+  }
 
-        return { targetNumber, targetName, targetPeriod, targetFormat };
-    }
+  const numMatch = criteria.targetNumber === null || players.some(p => p.num === criteria.targetNumber);
+  const nameMatch = criteria.targetName === null || players.some(p => p.name.toLowerCase().includes(criteria.targetName));
+  const periodMatch = criteria.targetPeriod === null || period === criteria.targetPeriod;
+  const formatMatch = criteria.targetFormat === null || format === criteria.targetFormat;
 
-    function handleSearch() {
-        renderTable();
-        filterTable();
-    }
+  return { full: numMatch && nameMatch && periodMatch && formatMatch, isEmpty: false };
+}
 
+// Обработка поисковой строки
+function handleSearch() {
+  renderTable(shifts);
+  filterTable();
+}
 
+// Сброс фильтров
 function resetFilter() {
-        document.getElementById('searchInput').value = '';
-        document.getElementById('periodFilter').value = 'all';
-        document.getElementById('strictMode').checked = false;
-        renderTable();
-        updateStats(shifts);
-    }
-
-    function filterTable() {
-        const query = document.getElementById('searchInput').value;
-        const period = document.getElementById('periodFilter').value;
-        const strict = document.getElementById('strictMode').checked;
-        const criteria = parseQuery(query);
-
-        const rows = document.querySelectorAll('.shift-row');
-        let visibleShifts = [];
-
-        rows.forEach(row => {
-            const rowPeriod = parseInt(row.dataset.period);
-            const rowFormat = row.dataset.format;
-            const rawPlayers = JSON.parse(row.dataset.players);
-
-            const matchesCriteria = checkCriteria(rawPlayers, rowPeriod, rowFormat, criteria);
-
-            if (matchesCriteria.full) {
-                row.classList.add('highlight');
-                row.classList.remove('dimmed');
-                visibleShifts.push({ duration: parseInt(row.dataset.duration), format: rowFormat });
-            } else if (strict) {
-                row.classList.add('dimmed');
-                row.classList.remove('highlight');
-            } else {
-                row.classList.remove('highlight', 'dimmed');
-                visibleShifts.push({ duration: parseInt(row.dataset.duration), format: rowFormat });
-            }
-
-            row.style.display = (strict && !matchesCriteria.full) ? 'none' : '';
-        });
-
-        if (query.trim() === '') {
-            updateStats(shifts);
-        } else {
-            updateStats(visibleShifts);
-        }
-    }
-
-    function checkCriteria(players, period, format, criteria) {
-        let nameMatch = !criteria.targetName;
-        let numMatch = !criteria.targetNumber;
-        let periodMatch = !criteria.targetPeriod || criteria.targetPeriod === period;
-        let formatMatch = !criteria.targetFormat || criteria.targetFormat === format;
-
-        if (criteria.targetName || criteria.targetNumber) {
-            players.forEach(p => {
-                if (criteria.targetName && p.name.toLowerCase() === criteria.targetName) nameMatch = true;
-                if (criteria.targetNumber && p.num === criteria.targetNumber) numMatch = true;
-            });
-        }
-
-        return { full: nameMatch && numMatch && periodMatch && formatMatch };
-    }
-
-    function togglePlayerFilter(num, name) {
-        document.getElementById('searchInput').value = `#${num} ${name}`;
-        handleSearch();
-    }
-
-    function updateStats(dataArray) {
-        const count = dataArray.length;
-        let totalSeconds = 0;
-        const formatCounts = {};
-
-        dataArray.forEach(item => {
-            totalSeconds += item.duration || 0;
-            formatCounts[item.format] = (formatCounts[item.format] || 0) + 1;
-        });
-
-        const minutes = Math.floor(totalSeconds / 60);
-        const seconds = totalSeconds % 60;
-
-        document.getElementById('statShifts').innerText = count;
-        document.getElementById('statTime').innerText = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
-
-        const formatStrings = Object.entries(formatCounts)
-            .map(([fmt, cnt]) => `${fmt} (${cnt})`)
-            .join(', ') || 'Нет';
-
-        document.getElementById('statFormats').innerText = formatStrings;
-    }
-
-    function renderTable() {
-        const tbody = document.getElementById('shiftsBody');
-        tbody.innerHTML = '';
-
-        shifts.forEach(shift => {
-            const row = document.createElement('tr');
-            row.className = 'shift-row';
-            row.dataset.period = shift.period;
-            row.dataset.format = shift.format;
-            row.dataset.duration = shift.duration;
-            row.dataset.players = JSON.stringify(shift.players);
-
-            const startTime = `${shift.start} - ${shift.end}`;
-            const playersBadges = shift.players.map(p =>
-                `<span class="badge player"
-
-
-onclick="togglePlayerFilter(${p.num}, '${p.name}')">#${p.num} ${p.name}</span>`
-            ).join('');
-
-            row.innerHTML = `
-                <td>${shift.period} период</td>
-                <td>${startTime}</td>
-                <td><span class="badge format">${shift.format}</span></td>
-                <td>${playersBadges}</td>
-            `;
-
-            tbody.appendChild(row);
-        });
-
-        localStorage.setItem('hockey_shifts', JSON.stringify(shifts));
-    }
-
-    function exportCSV() {
-        let csv = 'Период,Начало,Конец,Формат,Игроки\n';
-        shifts.forEach(s => {
-            const playersStr = s.players.map(p => `#${p.num} ${p.name}`).join(';');
-            csv += `${s.period},${s.start},${s.end},${s.format},"${playersStr}"\n`;
-        });
-
-        const blob = new Blob([csv], { type: 'text/csv' });
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.setAttribute('href', url);
-        a.setAttribute('download', 'hockey_shifts.csv');
-        a.click();
-    }
-
-    init();
-</script>
-
-<script>
-async function generateMix() {
-    const input = document.getElementById('searchInput');
-    const playerName = input.value.trim() || 'Игрок';
-
-    const rows = document.querySelectorAll('.shift-row');
-    const shifts = [];
-
-    rows.forEach(row => {
-        if (row.style.display !== 'none') {
-            const startStr = row.cells[1].innerText.split(' - ')[0];
-            const endStr = row.cells[1].innerText.split(' - ')[1];
-            
-            const startSec = parseTimeToSeconds(startStr);
-            const endSec = parseTimeToSeconds(endStr);
-            shifts.push([startSec, endSec]);
-        }
-    });
-
-    if (shifts.length === 0) {
-        alert('Сначала найди смены игрока через поиск!');
-        return;
-    }
-
-    alert(`Отправляю запрос на нарезку ${shifts.length} смен...`);
-
-    try {
-        const response = await fetch('http://localhost:8000/create-mix', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ player_name: playerName, shifts: shifts })
-        });
-        
-        const data = await response.json();
-        if (response.ok) {
-            alert('Готово! Видео сохранено на компьютере.');
-        } else {
-            alert('Ошибка: ' + (data.detail || 'Не удалось нарезать'));
-        }
-    } catch (e) {
-        alert('Не удалось подключиться к серверу на компьютере. Убедись, что Python-скрипт запущен.');
-    }
+  document.getElementById('searchInput').value = '';
+  document.getElementById('periodFilter').value = 'all';
+  document.getElementById('strictMode').checked = false;
+  renderTable(shifts);
+  updateStats(shifts);
 }
 
-function parseTimeToSeconds(timeStr) {
-    const parts = timeStr.trim().split(':');
-    return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+// Фильтрация и подсветка
+function filterTable() {
+  const query = document.getElementById('searchInput').value;
+  const period = document.getElementById('periodFilter').value;
+  const strict = document.getElementById('strictMode').checked;
+
+  const criteria = parseQuery(query);
+  const rows = document.querySelectorAll('.shift-row');
+  let visibleShifts = [];
+
+  rows.forEach(row => {
+    const rowPeriod = parseInt(row.dataset.period, 10);
+    const rowFormat = row.dataset.format;
+    const rowDuration = parseInt(row.dataset.duration, 10);
+    const rawPlayers = JSON.parse(row.dataset.players);
+
+    const matchesPeriodDropdown = (period === 'all' || rowPeriod === parseInt(period, 10));
+    const matchesCriteria = checkCriteria(rawPlayers, rowPeriod, rowFormat, criteria);
+
+    // Если строка не проходит фильтр выпадающего списка периода — всегда скрываем
+    if (!matchesPeriodDropdown) {
+      row.style.display = 'none';
+      row.classList.remove('highlight', 'dimmed');
+      return;
+    }
+
+    if (matchesCriteria.isEmpty) {
+      row.style.display = '';
+      row.classList.remove('highlight', 'dimmed');
+      visibleShifts.push({ duration: rowDuration, format: rowFormat });
+    } else if (matchesCriteria.full) {
+      row.style.display = '';
+      row.classList.add('highlight');
+      row.classList.remove('dimmed');
+      visibleShifts.push({ duration: rowDuration, format: rowFormat });
+    }
+
+
+else {
+      row.classList.remove('highlight');
+      if (strict) {
+        row.style.display = 'none';
+        row.classList.remove('dimmed');
+      } else {
+        row.style.display = '';
+        row.classList.add('dimmed');
+      }
+    }
+  });
+
+  updateStats(visibleShifts);
 }
+
+// Экспорт в CSV
+function exportCSV() {
+  const rows = [['Период', 'Начало', 'Конец', 'Формат', 'Игроки']];
+  shifts.forEach(s => {
+    const playersStr = s.players.map(p => `#${p.num} ${p.name}`).join('; ');
+    rows.push([s.period, s.start, s.end, s.format, playersStr]);
+  });
+
+  const csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(",")).join("\n");
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement("a");
+  link.setAttribute("href", encodedUri);
+  link.setAttribute("download", "hockey_shifts.csv");
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+// Запуск при загрузке страницы
+init();
 </script>
 </body>
 </html>
